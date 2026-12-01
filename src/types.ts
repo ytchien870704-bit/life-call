@@ -8,6 +8,7 @@ export interface Settings {
   endAge: number
   remotePeriods: RemotePeriod[]
   lastBackupAt?: string
+  startDate?: string // 從哪一天開始扣次數（首次設定那天）
 }
 
 export interface StoredPhoto { type: string; data: ArrayBuffer }

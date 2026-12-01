@@ -96,7 +96,9 @@ export function renderSettingsForm(
       endAge: endAge.value, remotePeriods }, todayStr)
     if (!res.ok) { error.textContent = res.error; return }
     error.textContent = ''
-    onSave(current?.lastBackupAt ? { ...res.settings, lastBackupAt: current.lastBackupAt } : res.settings)
+    const saved: Settings = { ...res.settings, startDate: current?.startDate ?? todayStr }
+    if (current?.lastBackupAt) saved.lastBackupAt = current.lastBackupAt
+    onSave(saved)
   })
 
   root.append(form)

@@ -1,6 +1,6 @@
 import './style.css'
 import { copy } from './copy'
-import { remainingMeetings, toLocalDate } from './calc'
+import { lifetimeRemaining, toLocalDate } from './calc'
 import {
   addEntry, countEntries, deleteEntry, getSettings, listEntries, openAppDb, saveSettings, updateEntry, type AppDb,
 } from './db'
@@ -26,14 +26,18 @@ function clear(): void {
 }
 
 async function showHome(db: AppDb): Promise<void> {
-  const settings = await getSettings(db)
+  let settings = await getSettings(db)
   if (!settings) return showOnboarding(db)
+  if (!settings.startDate) { // 舊版設定沒有起算日：從今天開始扣
+    settings = { ...settings, startDate: today() }
+    await saveSettings(db, settings)
+  }
   const [entries, entryCount] = await Promise.all([listEntries(db), countEntries(db)])
   clear()
   screen = 'home'
   renderedFor = today()
   renderHome(app, {
-    remaining: remainingMeetings(settings, today()),
+    remaining: lifetimeRemaining(settings, entries.map((e) => e.date), today()),
     entryCount, entries, remotePeriods: settings.remotePeriods,
     backupDays: daysSinceBackup(settings.lastBackupAt, today()),
     showInstallHint: !isStandalone(),

@@ -53,12 +53,14 @@ function checkSettings(s: any): Settings {
     && isPosInt(s.endAge) && Array.isArray(s.remotePeriods)
     && s.remotePeriods.every((p: any) => p && isDate(p.start) && isDate(p.end))
     && (s.lastBackupAt === undefined || isDate(s.lastBackupAt))
+    && (s.startDate === undefined || isDate(s.startDate))
   if (!ok) throw new BackupError('bad settings')
   const out: Settings = {
     personId: 'mom', personName: s.personName, birthYear: s.birthYear, meetingsPerYear: s.meetingsPerYear,
     endAge: s.endAge, remotePeriods: s.remotePeriods.map((p: RemotePeriod) => ({ start: p.start, end: p.end })),
   }
   if (s.lastBackupAt !== undefined) out.lastBackupAt = s.lastBackupAt
+  if (s.startDate !== undefined) out.startDate = s.startDate
   return out
 }
 

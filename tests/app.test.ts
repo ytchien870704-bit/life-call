@@ -28,6 +28,7 @@ test('完整流程：首次設定 → 首頁 → 新增 → 編輯 → 刪除 �
   submit(); await flush()
   expect(text()).toContain('一起吃火鍋')
   expect(text()).toContain(copy.entryCount(1))
+  expect(text()).toContain('1,511') // 記錄一次就少 1
 
   ;(document.querySelector('[data-entry-id]') as HTMLElement).click(); await flush()
   input('text').value = '一起吃麻辣火鍋'
@@ -38,6 +39,7 @@ test('完整流程：首次設定 → 首頁 → 新增 → 編輯 → 刪除 �
   ;(document.querySelector('[data-entry-id]') as HTMLElement).click(); await flush()
   btn(copy.deleteEntry).click(); btn(copy.deleteYes).click(); await flush()
   expect(text()).toContain(copy.entryCount(0))
+  expect(text()).toContain('1,512')
 
   btn(copy.settingsButton).click(); await flush()
   expect(input('birthYear').value).toBe('1971')

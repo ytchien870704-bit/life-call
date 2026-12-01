@@ -7,7 +7,7 @@ import { exportBackup, importBackup, parseBackup, markBackedUp, daysSinceBackup,
 import type { Settings } from '../src/types'
 
 const settings: Settings = { personId: 'mom', personName: '媽媽', birthYear: 1971, meetingsPerYear: 52, endAge: 85,
-  remotePeriods: [{ start: '2027-03-01', end: '2028-02-29' }] }
+  startDate: '2026-12-01', remotePeriods: [{ start: '2027-03-01', end: '2028-02-29' }] }
 const now = new Date(2026, 11, 1, 12, 0, 0) // 本地 2026-12-01 中午
 
 async function seeded(): Promise<AppDb> {

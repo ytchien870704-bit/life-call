@@ -27,3 +27,17 @@ test('首次設定時終點年齡預設 85', () => {
 test('終點年齡填小數 → 擋下（否則日期算不出來）', () =>
   expect(parseSettingsForm({ birthYear: '1971', meetingsPerYear: '52', endAge: '84.75', remotePeriods: [] }, '2026-12-01'))
     .toEqual({ ok: false, error: copy.errEndAge }))
+
+test('首次設定存下 startDate = 今天；編輯時保留原本的 startDate', () => {
+  const saved: any[] = []
+  const fill = () => {
+    ;(document.querySelector('[name=birthYear]') as HTMLInputElement).value = '1971'
+    ;(document.querySelector('[name=meetingsPerYear]') as HTMLInputElement).value = '52'
+    ;(document.querySelector('form') as HTMLFormElement).requestSubmit()
+  }
+  document.body.innerHTML = ''
+  renderSettingsForm(document.body, undefined, (x) => saved.push(x), '2026-12-01'); fill()
+  document.body.innerHTML = ''
+  renderSettingsForm(document.body, { ...saved[0] }, (x) => saved.push(x), '2027-03-01'); fill()
+  expect(saved.map((x) => x.startDate)).toEqual(['2026-12-01', '2026-12-01'])
+})
