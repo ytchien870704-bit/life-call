@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto'
 import { test, expect } from 'vitest'
 import JSZip from 'jszip'
 import { openAppDb, saveSettings, addEntry, listEntries, getSettings, countEntries, type AppDb } from '../src/db'
-import { exportBackup, importBackup, daysSinceBackup, BackupError } from '../src/backup'
+import { exportBackup, importBackup, parseBackup, markBackedUp, daysSinceBackup, BackupError } from '../src/backup'
 import type { Settings } from '../src/types'
 
 const settings: Settings = { personId: 'mom', personName: '媽媽', birthYear: 1971, meetingsPerYear: 52, endAge: 85,
@@ -35,14 +35,34 @@ test('匯出再匯入到新資料庫，資料完全一樣', async () => {
   expect([...new Uint8Array(b[0].photo!.data)]).toEqual([1, 2, 3])
   expect(b[0].photo!.type).toBe('image/jpeg')
   expect(b[1].photo).toBeUndefined()
-  expect(await getSettings(dst)).toEqual(await getSettings(src))
+  expect(await getSettings(dst)).toEqual({ ...(await getSettings(src)), lastBackupAt: '2026-12-01' })
 })
 
-test('匯出後 lastBackupAt 更新', async () => {
+test('匯出本身不改 lastBackupAt，markBackedUp 才會', async () => {
   const db = await seeded()
   const { filename } = await exportBackup(db, now)
-  expect((await getSettings(db))!.lastBackupAt).toBe('2026-12-01')
   expect(filename).toBe('人生BBCall備份-2026-12-01.zip')
+  expect((await getSettings(db))!.lastBackupAt).toBeUndefined()
+  await markBackedUp(db, now)
+  expect((await getSettings(db))!.lastBackupAt).toBe('2026-12-01')
+})
+
+test('parseBackup 回報備份日期與筆數，且不動資料庫', async () => {
+  const src = await seeded()
+  const { blob } = await exportBackup(src, now)
+  const dst = await openAppDb(crypto.randomUUID())
+  const parsed = await parseBackup(blob)
+  expect(parsed.settings.lastBackupAt).toBe('2026-12-01')
+  expect(parsed.entries).toHaveLength(2)
+  expect(await countEntries(dst)).toBe(0)
+})
+
+test('備份裡的終點年齡不是整數、或每年次數 ≤ 0 → BackupError', async () => {
+  const db = await seeded()
+  for (const bad of [{ endAge: 84.75 }, { meetingsPerYear: 0 }, { birthYear: 1971.5 }])
+    await expect(importBackup(db, await zipBlob({ 'data.json': JSON.stringify({ version: 1, settings: { ...settings, ...bad }, entries: [] }) })))
+      .rejects.toBeInstanceOf(BackupError)
+  expect(await countEntries(db)).toBe(2)
 })
 
 test('壞檔案不會動到原資料', async () => {

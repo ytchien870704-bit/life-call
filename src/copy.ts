@@ -16,7 +16,7 @@ export const copy = {
   // 以下為計畫未列出、實作需要的補充字串
   errDate: '請選一個日期',
   errBirth: '請填媽媽的出生年，或她現在幾歲',
-  errEndAge: '預估終點年齡要是大於 0 的數字',
+  errEndAge: '預估終點年齡請填大於 0 的整數',
   onboardingTitle: '先告訴我一些關於媽媽的事',
   settingsTitle: '設定',
   birthYearLabel: '媽媽的出生年',
@@ -33,6 +33,14 @@ export const copy = {
   settingsButton: '設定',
   backupTitle: '備份',
   importDone: '已經還原完成',
+  exportPreparing: '正在整理備份檔…',
+  shareBackup: '分享備份檔',
+  exportReady: '備份檔整理好了，按下面的按鈕存到「檔案」或 iCloud Drive',
+  exportDone: '備份檔已經存出去了',
+  exportError: '這次沒有存成功，可以再試一次',
+  importConfirm: (date: string | undefined, n: number, m: number) =>
+    `這份備份${date ? `是 ${date} 的` : ''}，有 ${n} 段紀錄，會取代目前的 ${m} 段紀錄`,
+  importYes: '確定還原', importNo: '先不要',
   entryTitleNew: '今天見面了', entryTitleEdit: '編輯紀錄',
   dateLabel: '日期', textLabel: '想記下什麼', textPlaceholder: '一句話就好',
   photoLabel: '照片', addPhoto: '選一張照片', removePhoto: '移除照片',

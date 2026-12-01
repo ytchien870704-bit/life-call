@@ -24,7 +24,7 @@ export function parseSettingsForm(f: SettingsFormInput, today: string): ParseRes
   if (!Number.isFinite(meetingsPerYear) || meetingsPerYear <= 0) return { ok: false, error: copy.errMeetings }
 
   const endAge = num(f.endAge)
-  if (!Number.isFinite(endAge) || endAge <= 0) return { ok: false, error: copy.errEndAge }
+  if (!Number.isInteger(endAge) || endAge <= 0) return { ok: false, error: copy.errEndAge }
 
   for (const p of f.remotePeriods) {
     if (!p.start || !p.end) return { ok: false, error: copy.errRemote }

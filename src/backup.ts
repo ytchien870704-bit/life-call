@@ -32,17 +32,25 @@ export async function exportBackup(db: AppDb, now: Date): Promise<{ blob: Blob; 
   zip.file('data.json', JSON.stringify(data, null, 2))
 
   const bytes = await zip.generateAsync({ type: 'uint8array' })
-  await saveSettings(db, settings)
   return { blob: new Blob([bytes as BlobPart], { type: 'application/zip' }), filename: `人生BBCall備份-${today}.zip` }
 }
+
+/** 備份檔真的交出去（分享成功）之後才呼叫 */
+export async function markBackedUp(db: AppDb, now: Date): Promise<void> {
+  const current = await getSettings(db)
+  if (current) await saveSettings(db, { ...current, lastBackupAt: toLocalDate(now) })
+}
+
+export interface ParsedBackup { settings: Settings; entries: Entry[] }
 
 const isStr = (v: unknown): v is string => typeof v === 'string'
 const isDate = (v: unknown): v is string => isStr(v) && DATE_RE.test(v)
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const isPosInt = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0
 
 function checkSettings(s: any): Settings {
-  const ok = s && s.personId === 'mom' && isStr(s.personName) && isNum(s.birthYear) && isNum(s.meetingsPerYear)
-    && isNum(s.endAge) && Array.isArray(s.remotePeriods)
+  const ok = s && s.personId === 'mom' && isStr(s.personName) && isPosInt(s.birthYear) && isNum(s.meetingsPerYear) && s.meetingsPerYear > 0
+    && isPosInt(s.endAge) && Array.isArray(s.remotePeriods)
     && s.remotePeriods.every((p: any) => p && isDate(p.start) && isDate(p.end))
     && (s.lastBackupAt === undefined || isDate(s.lastBackupAt))
   if (!ok) throw new BackupError('bad settings')
@@ -56,6 +64,15 @@ function checkSettings(s: any): Settings {
 
 /** 先完整解析並驗證，全部成功後才寫入資料庫；任何問題都丟 BackupError 且不動資料庫 */
 export async function importBackup(db: AppDb, file: Blob): Promise<void> {
+  await commitBackup(db, await parseBackup(file))
+}
+
+export async function commitBackup(db: AppDb, p: ParsedBackup): Promise<void> {
+  await replaceAll(db, p.settings, p.entries)
+}
+
+/** 只解析、驗證並讀出照片，不碰資料庫 */
+export async function parseBackup(file: Blob): Promise<ParsedBackup> {
   let zip: JSZip
   let data: any
   try {
@@ -86,7 +103,7 @@ export async function importBackup(db: AppDb, file: Blob): Promise<void> {
     }
     entries.push(e)
   }
-  await replaceAll(db, settings, entries)
+  return { settings, entries }
 }
 
 export function daysSinceBackup(lastBackupAt: string | undefined, today: string): number | null {

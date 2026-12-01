@@ -23,3 +23,7 @@ test('首次設定時終點年齡預設 85', () => {
   renderSettingsForm(document.body, undefined, () => {})
   expect((document.querySelector('[name=endAge]') as HTMLInputElement).value).toBe('85')
 })
+
+test('終點年齡填小數 → 擋下（否則日期算不出來）', () =>
+  expect(parseSettingsForm({ birthYear: '1971', meetingsPerYear: '52', endAge: '84.75', remotePeriods: [] }, '2026-12-01'))
+    .toEqual({ ok: false, error: copy.errEndAge }))

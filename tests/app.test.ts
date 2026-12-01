@@ -44,5 +44,13 @@ test('完整流程：首次設定 → 首頁 → 新增 → 編輯 → 刪除 �
   input('meetingsPerYear').value = '12'
   submit(); await flush()
   expect(text()).toContain('349') // floor(10623 / 365.25 × 12)
+
+  // 從背景回來：同一天不重畫（保留捲動位置、不重讀照片）；換日才重算
+  const before = document.querySelector('main')
+  document.dispatchEvent(new Event('visibilitychange')); await flush()
+  expect(document.querySelector('main')).toBe(before)
+  vi.setSystemTime(new Date(2026, 11, 2, 9, 0, 0))
+  document.dispatchEvent(new Event('visibilitychange')); await flush()
+  expect(document.querySelector('main')).not.toBe(before)
   vi.useRealTimers()
 })
