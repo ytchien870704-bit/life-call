@@ -28,3 +28,9 @@ export function remainingMeetings(s: Settings, today: string): number {
   const remoteDays = s.remotePeriods.reduce((sum, p) => sum + overlapDays(p, today, endDate), 0)
   return Math.max(0, Math.floor(((daysLeft - remoteDays) / 365.25) * s.meetingsPerYear))
 }
+
+/** 本地日曆日期 YYYY-MM-DD（台灣 UTC+8，不能用 toISOString 截斷） */
+export function toLocalDate(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
