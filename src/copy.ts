@@ -14,6 +14,7 @@ export const copy = {
   exportButton: '匯出備份', importButton: '匯入還原',
 
   // 以下為計畫未列出、實作需要的補充字串
+  errDate: '請選一個日期',
   errBirth: '請填媽媽的出生年，或她現在幾歲',
   errEndAge: '預估終點年齡要是大於 0 的數字',
   onboardingTitle: '先告訴我一些關於媽媽的事',
