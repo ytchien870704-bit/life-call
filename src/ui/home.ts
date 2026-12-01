@@ -6,6 +6,7 @@ import { photoUrl } from './photoUrl'
 
 export interface HomeState {
   remaining: number; entryCount: number; entries: Entry[]; remotePeriods: RemotePeriod[]; backupDays: number | null
+  showInstallHint?: boolean
 }
 
 function formatDate(d: string): string {
@@ -45,6 +46,7 @@ export function renderHome(
     ...st.entries.map((e) => entryItem(e, isInRemote(e.date, st.remotePeriods), handlers.onEdit)))
 
   root.append(h('main', { class: 'home' },
+    st.showInstallHint ? h('p', { class: 'install-hint', role: 'note' }, copy.installHint) : null,
     h('header', { class: 'top' }, settingsBtn),
     hero,
     h('p', { class: 'count' }, copy.entryCount(st.entryCount)),

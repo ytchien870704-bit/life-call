@@ -86,3 +86,11 @@ test('記錄表單：日期被清空 → 擋下', () => {
   expect(document.body.textContent).toContain(copy.errDate)
   expect(onSave).not.toHaveBeenCalled()
 })
+
+test('不是主畫面模式時，首頁上方顯示加入主畫面提示', () => {
+  renderHome(document.body, { ...st, showInstallHint: true }, h)
+  expect(document.body.textContent).toContain(copy.installHint)
+  document.body.innerHTML = ''
+  renderHome(document.body, st, h)
+  expect(document.body.textContent).not.toContain(copy.installHint)
+})

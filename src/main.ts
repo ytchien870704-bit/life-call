@@ -10,6 +10,7 @@ import { renderEntryForm } from './ui/entryForm'
 import { renderSettingsForm } from './ui/settingsForm'
 import { h } from './ui/dom'
 import { revokeAll } from './ui/photoUrl'
+import { isStandalone } from './standalone'
 import type { Entry } from './types'
 
 const app = document.querySelector<HTMLElement>('#app')!
@@ -32,6 +33,7 @@ async function showHome(db: AppDb): Promise<void> {
     remaining: remainingMeetings(settings, today()),
     entryCount, entries, remotePeriods: settings.remotePeriods,
     backupDays: daysSinceBackup(settings.lastBackupAt, today()),
+    showInstallHint: !isStandalone(),
   }, {
     onAdd: () => showEntry(db, undefined),
     onEdit: (e) => showEntry(db, e),
@@ -110,6 +112,7 @@ async function showSettings(db: AppDb): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  void navigator.storage?.persist?.()
   const db = await openAppDb()
   await showHome(db)
   // 每次回到 app 都重新計算（日子過了數字就會變）
